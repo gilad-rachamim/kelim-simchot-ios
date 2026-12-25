@@ -7,13 +7,11 @@ struct HebDate: Equatable {
     var month: Int
     var year: Int
 
-    private static func make(_ id: Calendar.Identifier) -> Calendar {
-        var c = Calendar(identifier: id)
+    static let civil: Calendar = {
+        var c = Calendar(identifier: .gregorian)
         c.timeZone = TimeZone(identifier: "UTC")!
         return c
-    }
-    static let hebrew = make(.hebrew)
-    static let civil = make(.gregorian)
+    }()
 
     static func isLeap(_ year: Int) -> Bool { (7 * year + 1) % 19 < 7 }
 
@@ -21,14 +19,33 @@ struct HebDate: Equatable {
         (1...13).filter { $0 != 6 || isLeap(year) }
     }
 
-    /// צהרי היום (UTC) של א׳ בחודש
-    private static func start(of month: Int, _ year: Int) -> Date {
-        hebrew.date(from: DateComponents(year: year, month: month, day: 1, hour: 12))!
+    // חשבון המולד והדחיות. לא משתמשים בלוח העברי של Foundation: הוא טועה בשנים 5806–5807.
+
+    private static func elapsed(_ year: Int) -> Int {
+        let months = (235 * year - 234) / 19
+        let day = 29 * months + (12084 + 13753 * months) / 25920
+        return (3 * (day + 1)) % 7 < 3 ? day + 1 : day
+    }
+
+    private static func newYear(_ year: Int) -> Int {
+        let before = elapsed(year - 1), this = elapsed(year), after = elapsed(year + 1)
+        return this + (after - this == 356 ? 2 : this - before == 382 ? 1 : 0)
     }
 
     static func length(of month: Int, _ year: Int) -> Int {
-        hebrew.range(of: .day, in: .month, for: start(of: month, year))!.count
+        let days = newYear(year + 1) - newYear(year)
+        switch month {
+        case 2: return days % 10 == 5 ? 30 : 29
+        case 3: return days % 10 == 3 ? 29 : 30
+        case 6: return isLeap(year) ? 30 : 0
+        case 1, 5, 8, 10, 12: return 30
+        default: return 29
+        }
     }
+
+    /// א׳ בתשרי תשפ״ז = 12.9.2026
+    private static let anchor = civil.date(from: DateComponents(year: 2026, month: 9, day: 12, hour: 12))!
+    private static let anchorDay = newYear(5787)
 
     init(day: Int, month: Int, year: Int) {
         self.day = day
@@ -37,15 +54,25 @@ struct HebDate: Equatable {
     }
 
     init(_ date: Date) {
-        let c = HebDate.hebrew.dateComponents([.year, .month, .day], from: date)
-        day = c.day!
-        month = c.month!
-        year = c.year!
+        let number = HebDate.anchorDay + Int((date.timeIntervalSince(HebDate.anchor) / 86400).rounded())
+        var y = 5787 + Int(Double(number - HebDate.anchorDay) / 365.2468) + 1
+        while HebDate.newYear(y) > number { y -= 1 }
+        var rest = number - HebDate.newYear(y)
+        var m = 1
+        while rest >= HebDate.length(of: m, y) {
+            rest -= HebDate.length(of: m, y)
+            m += 1
+        }
+        day = rest + 1
+        month = m
+        year = y
     }
 
     /// היום הלועזי (צהריים UTC) שבו חל התאריך
     var date: Date {
-        HebDate.civil.date(byAdding: .day, value: day - 1, to: HebDate.start(of: month, year))!
+        let before = (1..<month).reduce(0) { $0 + HebDate.length(of: $1, year) }
+        let offset = HebDate.newYear(year) - HebDate.anchorDay + before + day - 1
+        return HebDate.civil.date(byAdding: .day, value: offset, to: HebDate.anchor)!
     }
 
     /// תאריך לועזי לעברי. אחרי השקיעה כבר היום העברי הבא.

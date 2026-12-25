@@ -101,7 +101,7 @@ struct CardView: View {
         }
         .onAppear {
             if message.isEmpty {
-                message = "\(simcha.name), שתמיד יהיו לכם בריאות, שמחה וברכה"
+                message = "\(simcha.name), המון בריאות, שמחה וברכה!"
             }
             render()
         }

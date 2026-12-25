@@ -194,7 +194,7 @@ struct YearWheel: View {
                     }
                     .buttonStyle(.plain)
                     .contentShape(slice)
-                    .accessibilityLabel("חודש \(HebDate.monthName(m, leap: HebDate.isLeap(today.year))), \(count) שמחות")
+                    .accessibilityLabel(Text(verbatim: "חודש \(HebDate.monthName(m, leap: HebDate.isLeap(today.year))), \(count) שמחות"))
                     .accessibilityAddTraits(selected == m ? .isSelected : [])
 
                     Text(HebDate.monthName(m, leap: HebDate.isLeap(today.year)))

@@ -23,7 +23,8 @@ final class SimchotUITests: XCTestCase {
         if !seed.isEmpty { env["UITEST_SEED"] = "[" + seed.joined(separator: ",") + "]" }
         if contacts { env["UITEST_CONTACTS"] = "1" }
         app.launchEnvironment = env
-        app.launchArguments = ["-seenGuide", guide ? "NO" : "YES"]
+        // ארגומנט הפעלה גובר על UserDefaults, ולכן "NO" היה משאיר את המדריך לתמיד
+        app.launchArguments = guide ? [] : ["-seenGuide", "YES"]
         app.launch()
     }
 

@@ -209,7 +209,7 @@ struct DetailView: View {
             Text(s.title).font(.title2.bold()).foregroundStyle(Theme.ink)
             Text("התאריך העברי: \(s.originLabel)").foregroundStyle(Theme.soft)
             if let m = s.mitzvah {
-                Text("\(s.mitzvahName): \(m.full), \(CivilText.string(m.date))")
+                Text(verbatim: "\(s.mitzvahName): \(m.full), \(CivilText.string(m.date))")
                     .font(.headline)
                     .foregroundStyle(Theme.leaf)
             }

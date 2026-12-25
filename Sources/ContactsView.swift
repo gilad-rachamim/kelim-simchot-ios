@@ -101,7 +101,8 @@ struct ContactsView: View {
                     set: { on in if on { chosen.insert(c.id) } else { chosen.remove(c.id) } })) {
                     VStack(alignment: .leading) {
                         Text(c.simcha.name).font(.headline).foregroundStyle(Theme.ink)
-                        Text("\(c.simcha.kind.title): \(c.simcha.originLabel) (\(c.source))")
+                        // verbatim: תווי הבידוד של SwiftUI היו משאירים את השורה בלי אות חזקה, וכיוונה נהפך
+                        Text(verbatim: "\(c.simcha.kind.title): \(c.simcha.originLabel) (\(c.source))")
                             .font(.subheadline)
                             .foregroundStyle(Theme.soft)
                     }
